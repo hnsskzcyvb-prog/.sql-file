@@ -1,0 +1,107 @@
+1. pg 197/198
+SELECT
+ vendor_id,
+ invoice_number,
+ SUM(inovice_total) AS InvoiceTotal
+FROM
+  invoices 
+GROUP BY
+ vendor_id,invoice_number
+2.
+SELECT 
+ v.vendor_name,
+ sum(payment_total)as PaymentTotal
+FROM
+  vendors v
+  JOIN invoices i
+  on v.vendor_id = i.vendor_id
+  GROUP BY v.vendor_name
+  ORDER BY  PaymentTotal DESC;
+3.
+SELECT v.vendor_name,
+       COUNT(i.invoice_id) AS invoice_count,
+       SUM(i.invoice_total) AS total_invoice_amount
+FROM Vendors v
+JOIN Invoices i ON v.vendor_id = i.vendor_id
+GROUP BY v.vendor_name
+ORDER BY invoice_count DESC;
+4.
+SELECT g.account_description,
+       COUNT(*) AS line_item_count
+FROM General_Ledger_Accounts g
+JOIN Invoice_Line_Items i ON g.account_number = i.account_number
+GROUP BY g.account_description;
+5.
+SELECT 
+ gl,account_description
+ Count (*) as lineitemcount,
+ SUM(line_item_ammount)as lineitemamtsum
+ FROM
+ general_ledger)accounts gl
+ join invoice_line_items li
+ on li.invoice_id = i.invoice_id
+ where i.invoice_date BETWEEN '2018-04-01' and '2018-05-30'
+ GROUP BY gl.account_description
+ HAVING COUNT (*)>=3
+ ORDER BY lineitemamtsum desc;
+6. pg 228-229
+SELECT 
+account_number
+SUM
+(line_item_ammount)
+FROM invoice_line_items
+GROUP BY account_number WITH ROLLUP;
+1. 
+select
+ invoice_number,invoice_total
+ from
+ invoices
+where payment-total >
+                  (select AVG(payment_total)
+				       FROM invoices
+					   where payment_total > 0)
+order by invoice_total desc
+2.
+SELECT v.vendor_name,
+       SUM(i.payment_total) AS total_payment
+FROM vendors v
+JOIN invoices i ON v.vendor_id = i.vendor_id
+GROUP BY v.vendor_name
+ORDER BY total_payment DESC;
+3.
+SELECT v.vendor_name,
+       COUNT(i.invoice_id) AS invoice_count,
+       SUM(i.invoice_total) AS total_invoice_amount
+FROM vendors v
+JOIN invoices i ON v.vendor_id = i.vendor_id
+GROUP BY v.vendor_name;
+4.
+SELECT 
+    gla.account_description,
+    COUNT(ii.line_item_id) AS item_count,
+    SUM(ii.line_item_amount) AS total_amount
+FROM general_ledger_accounts gla
+JOIN invoice_line_items ii ON gla.account_number = ii.account_number
+GROUP BY gla.account_description
+HAVING COUNT(ii.line_item_id) > 1
+ORDER BY total_amount DESC
+LIMIT 10;
+5.
+SELECT 
+    gla.account_description,
+    COUNT(ii.line_item_id) AS item_count,
+    SUM(ii.line_item_amount) AS total_amount
+FROM general_ledger_accounts gla
+JOIN invoice_line_items ii ON gla.account_number = ii.account_number
+JOIN invoices i ON ii.invoice_id = i.invoice_id
+WHERE i.invoice_date BETWEEN '2018-04-01' AND '2018-06-30'
+GROUP BY gla.account_description
+HAVING COUNT(ii.line_item_id) > 1
+ORDER BY total_amount DESC
+LIMIT 10;
+6.
+SELECT 
+    account_number,
+    SUM(line_item_amount) AS total_amount
+FROM invoice_line_items
+GROUP BY ROLLUP(account_number);
